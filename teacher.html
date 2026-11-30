@@ -452,7 +452,7 @@ const rooms = new Map();    // 방장 dev -> 방 요약
 let hub = null, failCount = 0, hubOk = false, srvOn = false, openCode = null;
 /* 수업 코드 주인 표시: 이 컴퓨터의 이 브라우저에 고정 (새로고침·창 닫았다 열기에도 같은 코드 유지) */
 const TAB = localStorage.tgOwner || (localStorage.tgOwner = 't' + Math.random().toString(36).slice(2, 10));
-let claimTry = 0, claimT = null, stopped = false;
+let claimTry = 0, claimT = null, stopped = false, connT = null;
 /* 같은 브라우저에서 교사용 창을 하나 더 열면, 예전 창은 멈춤 (두 창이 같은 학생 메시지를 나눠 먹지 않게) */
 const tabBus = ('BroadcastChannel' in window) ? new BroadcastChannel('tgCoordOmok') : null;
 if (tabBus && !TOUR) {
@@ -467,7 +467,7 @@ const newCode = () => String(1000 + Math.floor(Math.random() * 9000));
 function peerState() {
   if (TOUR) { $('#peerState').textContent = '🧭 둘러보기 (연결 안 함)'; return; }
   if (!FBNet.ok) { $('#peerState').textContent = '🔴 연결 설정(firebase-config.js)이 없어요'; return; }
-  if (hubOk) $('#peerState').textContent = srvOn ? '🟢 수업이 열렸어요' : '🟡 인터넷 다시 연결 중… (학생 기록은 다시 연결되면 들어와요)';
+  if (hubOk) $('#peerState').textContent = srvOn ? '🟢 서버 연결됨 · 수업이 열렸어요' : '🟡 인터넷 다시 연결 중… (학생 기록은 다시 연결되면 들어와요)';
 }
 function showCode() {
   $('#code').textContent = S.code; $('#codeMini').textContent = S.code; $('#slCode').textContent = S.code; $('#linkShow').textContent = studentURL();
@@ -480,11 +480,18 @@ function startPeer() {
   if (hub) { hub.close(); hub = null; }
   if (openCode && openCode !== S.code) FBNet.release('omok/' + openCode + '/hub');
   hubOk = false; $('#peerState').textContent = '수업 여는 중…';
+  clearTimeout(connT);   // 12초가 지나도 서버에 닿지 못하면 주소(databaseURL)가 틀린 것
+  connT = setTimeout(() => { if (!srvOn && !hubOk && !stopped) $('#peerState').textContent = '🔴 서버에 연결되지 않아요 — firebase-config.js의 databaseURL 주소를 확인해 주세요'; }, 12000);
   tryClaim(S.code);
 }
 function tryClaim(code) {
   FBNet.claim('omok/' + code + '/hub', TAB).then(ok => {
     if (code !== S.code || stopped) return;
+    if (!ok && FBNet.denied()) {   // 규칙이 없거나 [게시]를 안 누른 경우 — 기다려도 소용없으니 바로 알림
+      $('#peerState').innerHTML = '🔴 서버 규칙에 omok이 없어요 — Firebase [규칙] 탭에 규칙을 붙여 넣고 [게시]를 눌러 주세요. <button class="btn sm" id="btnRetry">다시 시도</button>';
+      $('#btnRetry').onclick = () => startPeer();
+      return;
+    }
     if (!ok && ++claimTry < 8) {   // 예전 연결 표시가 서버에서 지워질 때까지 최대 약 25초 기다림
       $('#peerState').textContent = `수업 여는 중… (이전 연결이 정리되길 기다리는 중 ${claimTry}/8)`;
       claimT = setTimeout(() => tryClaim(code), 3000); return;

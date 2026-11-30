@@ -34,12 +34,13 @@ window.FBNet = (function () {
   function onConnected(cb) { connCbs.push(cb); if (db) cb(connected); return () => { const i = connCbs.indexOf(cb); if (i >= 0) connCbs.splice(i, 1); }; }
 
   /* 자리 차지: 비어 있거나 내 것(같은 id)이면 차지. 내 연결이 끊기면 자동으로 비워짐 */
+  let lastErr = '';   // 마지막 claim 오류 (예: PERMISSION_DENIED → 규칙 문제)
   function claim(path, id) {
     if (!db) return Promise.resolve(false);
     const ref = db.ref(path);
     return ref.transaction(cur => (cur == null || cur.id === id) ? { id, t: Date.now() } : undefined, null, false)
-      .then(r => { if (r.committed) { ref.onDisconnect().remove(); return true; } return false; })
-      .catch(() => false);
+      .then(r => { lastErr = ''; if (r.committed) { ref.onDisconnect().remove(); return true; } return false; })
+      .catch(e => { lastErr = String((e && (e.code || e.message)) || 'error'); return false; });
   }
   function release(path) { if (!db) return; const ref = db.ref(path); try { ref.onDisconnect().cancel(); } catch (e) { } ref.remove().catch(() => { }); }
   function exists(path) { if (!db) return Promise.resolve(false); return db.ref(path).once('value').then(s => s.exists()).catch(() => false); }
@@ -105,5 +106,6 @@ window.FBNet = (function () {
       }
     };
   }
-  return { ok: ok && !!db, db, now, claim, release, exists, hub, client, onConnected };
+  const denied = () => /permission/i.test(lastErr);
+  return { ok: ok && !!db, db, now, claim, release, exists, hub, client, onConnected, denied, get lastErr() { return lastErr; } };
 })();

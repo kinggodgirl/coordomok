@@ -16,7 +16,10 @@
    메시지는 JSON 글자로 저장해서 빈 배열·빈 객체가 사라지지 않게 함
 ========================================================= */
 window.FBNet = (function () {
-  const ok = !!(window.firebase && window.FB_CONFIG && FB_CONFIG.apiKey && FB_CONFIG.databaseURL);
+  // 연결에 꼭 필요한 값은 databaseURL 하나뿐 (apiKey 등은 비워 둬도 됨)
+  const okURL = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(u.trim());
+  if (window.FB_CONFIG && typeof FB_CONFIG.databaseURL === 'string') FB_CONFIG.databaseURL = FB_CONFIG.databaseURL.trim();
+  const ok = !!(window.firebase && window.FB_CONFIG && okURL(FB_CONFIG.databaseURL));
   let db = null;
   if (ok) { try { if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG); db = firebase.database(); } catch (e) { console.error(e); } }
   const TS = ok ? firebase.database.ServerValue.TIMESTAMP : 0;

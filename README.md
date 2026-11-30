@@ -40,25 +40,20 @@
 > ⚠ **테스트 모드로 만들지 마세요.** 테스트 모드 규칙은 30일 뒤 저절로 막혀서 수업 중에 갑자기 연결이 끊겨요.
 > ⚠ 같은 Firebase 프로젝트를 다른 웹앱과 함께 쓴다면, 그 앱의 규칙을 지우지 말고 `"omok": { … }` 부분만 기존 규칙의 `"rules"` 안에 **추가**하세요. 한 앱의 규칙만 붙여 넣으면 다른 앱 규칙이 지워져요.
 
-### ③ 웹 앱 등록하고 `firebase-config.js` 바꾸기
-1. Firebase 콘솔 왼쪽 위 톱니바퀴 → **[프로젝트 설정] → [일반]** 아래 '내 앱'에서 웹 아이콘 **(</>)** → 앱 닉네임(예: coordomok) → Hosting은 체크하지 않고 **[앱 등록]**
-2. 화면에 나온 `firebaseConfig = { … }`의 값을 복사
-3. 내 저장소에서 [`firebase-config.js`](firebase-config.js) → 연필 아이콘(Edit) → 따옴표 안을 내 값으로 채우기 → **[Commit changes]**
+### ③ `firebase-config.js`에 데이터베이스 주소 넣기
+1. Firebase 콘솔 **Realtime Database → [데이터]** 탭 맨 위의 주소(https://…firebasedatabase.app)를 복사
+2. 내 저장소에서 [`firebase-config.js`](firebase-config.js) → 연필 아이콘(Edit) → `databaseURL`의 따옴표 안에 붙여 넣기 → **[Commit changes]**
 
 ```js
 window.FB_CONFIG = {
-  apiKey: "내 apiKey",
-  authDomain: "내프로젝트.firebaseapp.com",
   databaseURL: "https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "내프로젝트",
-  storageBucket: "내프로젝트.firebasestorage.app",
-  messagingSenderId: "숫자",
-  appId: "1:숫자:web:…"
+  apiKey: "",
+  ...
 };
 ```
 
-> `databaseURL` 줄이 없으면 Realtime Database **[데이터]** 탭 맨 위의 주소(https://…firebasedatabase.app)를 복사해 직접 넣으세요. 이 값이 없으면 연결되지 않아요.
-> 이 설정값은 원래 웹페이지에 공개되는 정보라 GitHub에 올라가도 괜찮아요. 보안은 ②의 규칙이 맡아요.
+> 고칠 곳은 `databaseURL` 한 줄뿐이에요. 나머지 칸은 비워 둬도 되고, 따옴표와 쉼표는 지우지 마세요. (웹 앱 등록은 하지 않아도 돼요. 예전처럼 firebaseConfig 값을 통째로 넣어도 그대로 작동해요.)
+> 이 주소는 원래 웹페이지에 공개되는 정보라 GitHub에 올라가도 괜찮아요. 보안은 ②의 규칙이 맡아요.
 
 ### ④ GitHub Pages 켜기
 내 저장소 **[Settings] → 왼쪽 [Pages]** → Source: **Deploy from a branch**, Branch: **main**, 폴더 **/(root)** → **[Save]**.
@@ -127,7 +122,7 @@ window.FB_CONFIG = {
 
 | 증상 | 확인할 것 |
 |---|---|
-| 교사 화면에 ‘연결 설정이 없어요’ | `firebase-config.js`의 값, 특히 `databaseURL` |
+| 교사 화면에 ‘연결 설정이 없어요’ | `firebase-config.js`의 `databaseURL` — https:// 로 시작하고 firebasedatabase.app(또는 firebaseio.com)으로 끝나는지 |
 | 학생이 들어와도 교사 화면에 안 뜸 | 수업 코드가 맞는지, 규칙에 `omok`이 있고 [게시]를 눌렀는지 |
 | 한동안 잘 되다가 갑자기 연결이 안 됨 | 테스트 모드 규칙이 끝났거나 다른 앱 규칙을 붙여 넣으며 `omok`이 지워진 것 → ②-3 다시 |
 | 주소를 열면 404 | Pages를 켰는지, 1~2분 기다렸는지, 주소의 저장소 이름 |

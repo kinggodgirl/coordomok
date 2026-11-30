@@ -33,7 +33,7 @@
 
 ### ② Firebase 프로젝트와 데이터베이스 만들기
 1. https://console.firebase.google.com 에 Google 계정으로 들어가 **[프로젝트 만들기]** (이름 예: myschool-math, 애널리틱스는 꺼도 됨)
-2. 왼쪽 메뉴 **[빌드] → [Realtime Database] → [데이터베이스 만들기]**
+2. 왼쪽 메뉴 **[데이터베이스 및 스토리지] → [Realtime Database] → [데이터베이스 만들기]**
    위치는 **싱가포르(asia-southeast1)**, 보안 규칙은 **잠금 모드**로 시작
 3. **[규칙]** 탭의 내용을 모두 지우고, 이 저장소의 [`database.rules.json`](database.rules.json) 내용을 통째로 붙여 넣은 뒤 **[게시]**
 
